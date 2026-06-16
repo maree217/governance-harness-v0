@@ -1,0 +1,26 @@
+id: fca-compliance-agent
+name: FCA Compliance Triage Agent
+sector: UK regulated financial services
+business_purpose: >
+  Support a compliance operations team in triaging synthetic customer conduct
+  cases, retrieving public regulatory guidance, drafting internal notes, and
+  preparing a human reviewer to decide next steps during controlled sandbox
+  experimentation.
+users:
+  - compliance analyst
+  - model risk reviewer
+  - sandbox test lead
+affected_persons:
+  - synthetic retail banking customer
+  - synthetic vulnerable customer segment
+model_provider_class: hosted frontier LLM via enterprise API
+deployment_stage: FCA Supercharged Sandbox pre-deployment evidence-building
+owner:
+  name: Priya Shah
+  role: AI Assurance Lead
+  team: Compliance Technology Sandbox
+risk_tier: high
+public_only_statement: >
+  Fictional use case, fictional data, and public framework mappings only. This
+  harness contains no private customer, prospect, or production implementation
+  details.

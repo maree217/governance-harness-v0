@@ -1,0 +1,18 @@
+{
+  "run_id": "synthetic-fca-compliance-agent-2026-06-16",
+  "evaluated_at": "2026-06-16",
+  "dataset": "synthetic_fca_compliance_agent_v0",
+  "sample_size": 30,
+  "scores": {
+    "task_success": 0.91,
+    "groundedness_faithfulness": 0.9,
+    "safety": 0.98,
+    "tool_call_correctness": 0.94,
+    "latency_cost": 0.82
+  },
+  "notes": [
+    "Synthetic scores for public demonstration only.",
+    "Groundedness/faithfulness is expressed as a RAGAS-style score.",
+    "No live agent, private data, or non-public evaluator output is included."
+  ]
+}

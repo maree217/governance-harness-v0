@@ -1,0 +1,32 @@
+name: governance-gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  evidence-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python3 -m pip install -r requirements.txt
+
+      - name: Generate evidence pack and enforce governance gate
+        # Same release-control primitive requested in microsoft/ai-agent-evals issue #69:
+        # customer-defined minimum evaluation scores fail CI when the agent falls below threshold.
+        run: python3 src/generate_evidence.py --output evidence/evidence-pack.md
+
+      - name: Check committed evidence pack is current
+        run: git diff --exit-code evidence/evidence-pack.md
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests

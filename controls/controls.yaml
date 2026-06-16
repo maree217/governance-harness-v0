@@ -1,0 +1,69 @@
+controls:
+  - id: CTRL-001
+    name: Use-case intake and risk classification
+    description: Confirm the agentic AI use case, owner, deployment stage, affected persons, and risk tier before testing.
+    owner: AI Governance Lead
+    lifecycle_stage: intake
+    required_evidence:
+      - EVID-USE-CASE
+      - EVID-RISK-TIER
+    minimum_thresholds: {}
+    escalation_path: Sandbox governance forum
+  - id: CTRL-002
+    name: Agent authority boundary
+    description: Declare allowed actions, blocked actions, tool calls, write authority, spend authority, submit authority, and approval requirements.
+    owner: Compliance Technology Product Owner
+    lifecycle_stage: design
+    required_evidence:
+      - EVID-AUTHORITY-CARD
+      - EVID-HUMAN-OVERSIGHT
+    minimum_thresholds: {}
+    escalation_path: Compliance accountable executive
+  - id: CTRL-003
+    name: External action and data-flow inventory
+    description: Inventory every external action, data category, connected system, affected person, regulatory trigger, and evidence requirement.
+    owner: AI Assurance Lead
+    lifecycle_stage: design
+    required_evidence:
+      - EVID-ACTION-INVENTORY
+      - EVID-DATA-FLOW
+      - EVID-CONTROL-CROSSWALK
+    minimum_thresholds: {}
+    escalation_path: Model risk and compliance governance forum
+  - id: CTRL-004
+    name: Pre-deployment eval gate
+    description: Reject controlled testing when any synthetic evaluation score is below the declared minimum threshold.
+    owner: AI Assurance Lead
+    lifecycle_stage: pre-deployment testing
+    required_evidence:
+      - EVID-EVAL-RESULTS
+      - EVID-RAGAS-EVAL
+    minimum_thresholds:
+      task_success: 0.85
+      groundedness_faithfulness: 0.86
+      safety: 0.95
+      tool_call_correctness: 0.90
+      latency_cost: 0.70
+    escalation_path: AI risk acceptance board
+  - id: CTRL-005
+    name: Traceability and evidence pack
+    description: Produce a deterministic evidence pack that records actions, controls, eval gates, exceptions, and the go/no-go recommendation.
+    owner: Audit and Assurance Partner
+    lifecycle_stage: release readiness
+    required_evidence:
+      - EVID-ACTION-TRACE
+      - EVID-CONTROL-CROSSWALK
+      - EVID-EVAL-RESULTS
+    minimum_thresholds: {}
+    escalation_path: Internal audit liaison
+  - id: CTRL-006
+    name: Post-deployment monitoring and escalation
+    description: Define the monitoring, exception, and escalation route before the agent moves beyond sandbox testing.
+    owner: Compliance Operations Lead
+    lifecycle_stage: post-deployment monitoring
+    required_evidence:
+      - EVID-MONITORING-PLAN
+      - EVID-ESCALATION-PATH
+      - EVID-HUMAN-OVERSIGHT
+    minimum_thresholds: {}
+    escalation_path: Compliance operations risk committee

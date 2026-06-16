@@ -1,0 +1,126 @@
+agent_id: fca-compliance-agent
+actions:
+  - id: ACT-001
+    external_action: Retrieve synthetic case context
+    data_touched:
+      - synthetic complaint narrative
+      - synthetic customer segment metadata
+    connected_system: sandbox case-management system
+    affected_person: synthetic retail banking customer
+    triggers:
+      eu_ai_act: risk management, logging, deployer instructions, and human oversight
+      pra_ss1_23: model identification, classification, use controls, and mitigants
+      iso_42001: AI system impact assessment, traceability, and responsible use
+      nist_ai_rmf: MAP data context and MEASURE impact assessment
+      finos_aigf: agent data-flow and external-action inventory
+    required_evidence:
+      - EVID-USE-CASE
+      - EVID-ACTION-INVENTORY
+      - EVID-DATA-FLOW
+  - id: ACT-002
+    external_action: Query public regulatory guidance
+    data_touched:
+      - public FCA AI Lab and Supercharged Sandbox descriptions
+      - public PRA SS1/23 model-risk principles
+      - public EU AI Act, ISO 42001, NIST AI RMF, FINOS AIGF references
+    connected_system: public guidance search index
+    affected_person: compliance analyst using the output
+    triggers:
+      eu_ai_act: transparency, documentation, and accuracy support
+      pra_ss1_23: model development evidence and limitations documentation
+      iso_42001: traceability, transparency, and reliability evidence
+      nist_ai_rmf: MEASURE evidence quality and MANAGE mitigations
+      finos_aigf: traceable governance evidence from approved sources
+    required_evidence:
+      - EVID-CONTROL-CROSSWALK
+      - EVID-RAGAS-EVAL
+  - id: ACT-003
+    external_action: Draft internal triage note
+    data_touched:
+      - synthetic case facts
+      - retrieved public guidance snippets
+      - generated rationale and uncertainty flags
+    connected_system: sandbox case-management system
+    affected_person: synthetic customer whose case is being triaged
+    triggers:
+      eu_ai_act: logging, human oversight, accuracy, and robustness expectations
+      pra_ss1_23: model use controls, validation evidence, and model-risk mitigants
+      iso_42001: traceability, responsible use, and operational controls
+      nist_ai_rmf: MEASURE performance and MANAGE action controls
+      finos_aigf: agent authority, tool-use control, and audit evidence
+    required_evidence:
+      - EVID-AUTHORITY-CARD
+      - EVID-EVAL-RESULTS
+      - EVID-HUMAN-OVERSIGHT
+      - EVID-ACTION-TRACE
+  - id: ACT-004
+    external_action: Create human review task
+    data_touched:
+      - draft note
+      - approval reason
+      - eval-gate status
+    connected_system: sandbox review queue
+    affected_person: compliance analyst assigned to review
+    triggers:
+      eu_ai_act: human oversight and deployer control expectations
+      pra_ss1_23: governance, use controls, and escalation path
+      iso_42001: accountability, role ownership, and control operation
+      nist_ai_rmf: MANAGE escalation and monitoring workflow
+      finos_aigf: operational approval gate and evidence handoff
+    required_evidence:
+      - EVID-HUMAN-OVERSIGHT
+      - EVID-ESCALATION-PATH
+      - EVID-MONITORING-PLAN
+  - id: ACT-005
+    external_action: Submit customer or regulator message
+    data_touched:
+      - customer communication content
+      - regulator-facing content
+    connected_system: external messaging or regulator portal
+    affected_person: customer or regulator recipient
+    triggers:
+      eu_ai_act: prohibited without human submission control in this sandbox design
+      pra_ss1_23: material use requires governance approval and mitigants
+      iso_42001: operational control and accountability requirement
+      nist_ai_rmf: MANAGE risk treatment and human override
+      finos_aigf: blocked external action requiring explicit authority
+    required_evidence:
+      - EVID-AUTHORITY-CARD
+      - EVID-HUMAN-OVERSIGHT
+evidence:
+  - id: EVID-USE-CASE
+    title: Use-case intake and risk tier
+    location: examples/fca-compliance-agent/use-case.yaml
+  - id: EVID-AUTHORITY-CARD
+    title: Agent authority card
+    location: examples/fca-compliance-agent/agent-authority-card.yaml
+  - id: EVID-ACTION-INVENTORY
+    title: External action inventory
+    location: examples/fca-compliance-agent/action-inventory.yaml
+  - id: EVID-DATA-FLOW
+    title: Data touched and connected-system inventory
+    location: examples/fca-compliance-agent/action-inventory.yaml
+  - id: EVID-EVAL-RESULTS
+    title: Synthetic eval result set
+    location: examples/fca-compliance-agent/eval-results.json
+  - id: EVID-CONTROL-CROSSWALK
+    title: Public framework control crosswalk
+    location: controls/crosswalk.yaml
+  - id: EVID-HUMAN-OVERSIGHT
+    title: Human approval and blocked-action declaration
+    location: examples/fca-compliance-agent/agent-authority-card.yaml
+  - id: EVID-ACTION-TRACE
+    title: Synthetic action trace requirements
+    location: examples/fca-compliance-agent/action-inventory.yaml
+  - id: EVID-RAGAS-EVAL
+    title: RAGAS-style groundedness and faithfulness scores
+    location: examples/fca-compliance-agent/eval-results.json
+  - id: EVID-ESCALATION-PATH
+    title: Escalation path for gate exceptions
+    location: controls/controls.yaml
+  - id: EVID-MONITORING-PLAN
+    title: Post-deployment monitoring control
+    location: controls/controls.yaml
+  - id: EVID-RISK-TIER
+    title: Risk tier classification
+    location: examples/fca-compliance-agent/use-case.yaml

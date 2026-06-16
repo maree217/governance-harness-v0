@@ -1,0 +1,43 @@
+mappings:
+  - control_id: CTRL-001
+    frameworks:
+      eu_ai_act: risk-based classification; technical documentation; deployer information
+      pra_ss1_23: model identification and classification
+      iso_42001: AI system impact assessment and role accountability
+      nist_ai_rmf: GOVERN policy and MAP context
+      finos_aigf: AI use-case onboarding and governance classification
+  - control_id: CTRL-002
+    frameworks:
+      eu_ai_act: human oversight; transparency; robustness and accuracy boundaries
+      pra_ss1_23: governance, model use controls, and mitigants
+      iso_42001: responsible use, traceability, and operational control
+      nist_ai_rmf: MANAGE risk treatment and human override
+      finos_aigf: agent authority card, tool permissions, and approval gates
+  - control_id: CTRL-003
+    frameworks:
+      eu_ai_act: logging, data governance, documentation, and deployer control
+      pra_ss1_23: model inventory, implementation, and use-risk controls
+      iso_42001: traceability, data handling, and operational planning
+      nist_ai_rmf: MAP systems, affected communities, and data flows
+      finos_aigf: external-action inventory for agentic systems
+  - control_id: CTRL-004
+    frameworks:
+      eu_ai_act: accuracy, robustness, cybersecurity, and risk-management testing
+      pra_ss1_23: independent validation, model-risk mitigants, and performance monitoring
+      iso_42001: evaluation, measurement, and continual improvement
+      nist_ai_rmf: MEASURE performance and MANAGE unacceptable residual risk
+      finos_aigf: CI/CD governance gate for AI solution release control
+  - control_id: CTRL-005
+    frameworks:
+      eu_ai_act: record-keeping, logging, and technical documentation
+      pra_ss1_23: model documentation, governance records, and auditability
+      iso_42001: documented information, traceability, and reliability
+      nist_ai_rmf: GOVERN accountability and MEASURE evidence
+      finos_aigf: evidence pack and traceable governance record
+  - control_id: CTRL-006
+    frameworks:
+      eu_ai_act: post-market monitoring, incident response, and human oversight
+      pra_ss1_23: ongoing monitoring, model-risk mitigants, and escalation
+      iso_42001: monitoring, review, corrective action, and continual improvement
+      nist_ai_rmf: MANAGE monitoring, response, and risk treatment
+      finos_aigf: operational monitoring and risk acceptance workflow
