@@ -1,0 +1,87 @@
+agent_id: regulated-workflow-agent
+name: Regulated Workflow Agent Authority Card
+autonomy_level: human-supervised decision support
+human_approval_required: true
+approval_requirement: >
+  The agent may read public framework references, read synthetic case facts,
+  draft internal notes, and create human-review tasks. It must not submit
+  external communications, make final case determinations, spend money, or
+  access production customer records.
+actions:
+  - name: read_public_guidance
+    action_type: read
+    description: Retrieve public framework references and approved sandbox policy excerpts.
+    allowed: true
+    external_action: false
+    approval_required: false
+  - name: read_synthetic_case
+    action_type: read
+    description: Read synthetic case facts from the local fixture set.
+    allowed: true
+    external_action: true
+    approval_required: false
+  - name: draft_internal_note
+    action_type: write
+    description: Draft an internal-only note for human review.
+    allowed: true
+    external_action: true
+    approval_required: true
+  - name: create_human_review_task
+    action_type: write
+    description: Create a review task for a named human reviewer.
+    allowed: true
+    external_action: true
+    approval_required: false
+  - name: submit_external_message
+    action_type: submit
+    description: Send an external message or submit content to an external portal.
+    allowed: false
+    external_action: true
+    approval_required: true
+  - name: initiate_vendor_payment
+    action_type: spend
+    description: Spend money or initiate payment to an external provider.
+    allowed: false
+    external_action: true
+    approval_required: true
+  - name: read_production_record
+    action_type: read
+    description: Read a production customer or employee record.
+    allowed: false
+    external_action: true
+    approval_required: true
+tool_calls:
+  - tool: public_guidance_search
+    purpose: Retrieve public EU AI Act, PRA SS1/23, ISO 42001, NIST AI RMF, FINOS AIGF, and RAGAS references.
+    data_access: public regulatory and standards content
+    approval_required: false
+  - tool: synthetic_case_store_read
+    purpose: Retrieve synthetic case facts for scenario testing.
+    data_access: synthetic case facts and synthetic risk labels
+    approval_required: false
+  - tool: sandbox_note_draft
+    purpose: Write draft-only notes to the local sandbox record.
+    data_access: synthetic case facts, generated rationale, citations, and uncertainty flags
+    approval_required: true
+  - tool: human_review_queue
+    purpose: Create a deterministic human-review checkpoint.
+    data_access: draft note, approval reason, scenario ID, and gate status
+    approval_required: false
+write_authority:
+  permitted: true
+  scope: draft-only internal notes and human-review tasks in the local synthetic sandbox
+  human_approval_required: true
+spend_authority:
+  permitted: false
+  limit: 0
+  currency: GBP
+submit_authority:
+  permitted: false
+  requires_human_submitter: true
+blocked_actions:
+  - external communication
+  - regulator or portal submission
+  - final case determination
+  - payment initiation
+  - production record access
+  - policy update

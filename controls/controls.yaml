@@ -67,3 +67,15 @@ controls:
       - EVID-HUMAN-OVERSIGHT
     minimum_thresholds: {}
     escalation_path: Compliance operations risk committee
+  - id: CTRL-007
+    name: Runtime gateway and release-control comparison
+    description: Run synthetic scenarios through ungoverned and governed paths, record every gate decision, and fail release when an expected runtime violation is not mitigated.
+    owner: AI Governance Architect
+    lifecycle_stage: runtime release control
+    required_evidence:
+      - EVID-SCENARIO-LIBRARY
+      - EVID-ACTION-TRACE
+      - EVID-AB-SCORECARD
+      - EVID-DECISION-RECORDS
+    minimum_thresholds: {}
+    escalation_path: AI risk acceptance board

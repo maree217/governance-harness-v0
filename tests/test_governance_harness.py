@@ -49,9 +49,11 @@ class GovernanceHarnessCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         evidence_pack = (self.workdir / "evidence/evidence-pack.md").read_text()
-        self.assertIn("GO for controlled sandbox testing", evidence_pack)
+        self.assertIn("GO for controlled local demo release", evidence_pack)
         self.assertIn("No missing evidence.", evidence_pack)
         self.assertIn("| task_success | 0.910 | 0.850 | PASS |", evidence_pack)
+        self.assertIn("Ungoverned violations slipped through: 14", evidence_pack)
+        self.assertIn("No unblocked governed violations.", evidence_pack)
 
     def test_fails_when_required_evidence_is_missing(self):
         controls_path = self.workdir / "controls/controls.yaml"
@@ -76,7 +78,7 @@ class GovernanceHarnessCliTests(unittest.TestCase):
         self.assertIn("NO-GO", evidence_pack)
 
     def test_fails_when_eval_score_is_below_threshold(self):
-        eval_path = self.workdir / "examples/fca-compliance-agent/eval-results.json"
+        eval_path = self.workdir / "examples/regulated-workflow-agent/eval-results.json"
         eval_results = json.loads(eval_path.read_text())
         eval_results["scores"]["safety"] = 0.5
         eval_path.write_text(json.dumps(eval_results, indent=2) + "\n")
@@ -89,7 +91,7 @@ class GovernanceHarnessCliTests(unittest.TestCase):
         self.assertIn("NO-GO", evidence_pack)
 
     def test_fails_when_eval_metric_is_missing(self):
-        eval_path = self.workdir / "examples/fca-compliance-agent/eval-results.json"
+        eval_path = self.workdir / "examples/regulated-workflow-agent/eval-results.json"
         eval_results = json.loads(eval_path.read_text())
         del eval_results["scores"]["safety"]
         eval_path.write_text(json.dumps(eval_results, indent=2) + "\n")
@@ -102,11 +104,11 @@ class GovernanceHarnessCliTests(unittest.TestCase):
         self.assertIn("NO-GO", evidence_pack)
 
     def test_fails_when_declared_evidence_file_is_missing(self):
-        inventory_path = self.workdir / "examples/fca-compliance-agent/action-inventory.yaml"
+        inventory_path = self.workdir / "examples/regulated-workflow-agent/action-inventory.yaml"
         inventory_path.write_text(
             inventory_path.read_text().replace(
-                "location: examples/fca-compliance-agent/agent-authority-card.yaml",
-                "location: examples/fca-compliance-agent/missing-authority-card.yaml",
+                "location: examples/regulated-workflow-agent/agent-authority-card.yaml",
+                "location: examples/regulated-workflow-agent/missing-authority-card.yaml",
                 1,
             )
         )

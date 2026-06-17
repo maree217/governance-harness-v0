@@ -1,0 +1,26 @@
+id: regulated-workflow-agent
+name: Regulated Workflow Agent Runtime Gateway
+sector: generic regulated workflow
+business_purpose: >
+  Demonstrate how a deterministic runtime gateway can govern a mock AI agent
+  that reads public framework references, reads synthetic case facts, drafts
+  internal notes, and creates human-review tasks before any higher-risk action.
+users:
+  - AI assurance reviewer
+  - model risk reviewer
+  - compliance operations reviewer
+affected_persons:
+  - synthetic service user
+  - synthetic vulnerable person marker
+  - human reviewer assigned to a synthetic case
+model_provider_class: deterministic mock agent; no network calls
+deployment_stage: local pre-release evidence-building
+owner:
+  name: Synthetic Owner
+  role: AI Governance Lead
+  team: Public Reference Implementation
+risk_tier: high
+public_only_statement: >
+  Fictional use case, fictional data, deterministic mock actions, and public
+  framework mappings only. This harness contains no private customer, client,
+  telemetry, proposal, or production implementation details.

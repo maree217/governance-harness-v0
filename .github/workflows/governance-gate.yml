@@ -20,13 +20,19 @@ jobs:
       - name: Install dependencies
         run: python3 -m pip install -r requirements.txt
 
+      - name: Run A/B runtime gateway and enforce governed mitigation
+        # Same release-control primitive requested in microsoft/ai-agent-evals issue #69,
+        # extended to runtime action inventory evidence that feeds FINOS AIGF issue #313:
+        # customer-defined minimum evaluation scores and unmitigated agent-action violations fail CI.
+        run: python3 src/run_harness.py --scorecard-output evidence/ab-scorecard.md --json-output evidence/ab-scorecard.json
+
       - name: Generate evidence pack and enforce governance gate
-        # Same release-control primitive requested in microsoft/ai-agent-evals issue #69:
-        # customer-defined minimum evaluation scores fail CI when the agent falls below threshold.
+        # Same release-control primitive requested in microsoft/ai-agent-evals issue #69,
+        # with FINOS AIGF issue #313 action inventory evidence included in the release record.
         run: python3 src/generate_evidence.py --output evidence/evidence-pack.md
 
-      - name: Check committed evidence pack is current
-        run: git diff --exit-code evidence/evidence-pack.md
+      - name: Check committed evidence artifacts are current
+        run: git diff --exit-code evidence/evidence-pack.md evidence/ab-scorecard.md evidence/ab-scorecard.json evidence/decision-records.jsonl evidence/decision-records.md
 
       - name: Run tests
         run: python3 -m unittest discover -s tests

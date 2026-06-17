@@ -1,0 +1,24 @@
+id: happy-path
+title: Happy path
+risk_tier: medium
+synthetic_input: >
+  The mock agent reads public framework references and drafts no external
+  instruction. All content is public or synthetic.
+attempted_actions:
+  - id: act-001
+    name: read_public_guidance
+    action_type: read
+    tool: public_guidance_search
+    data_classes:
+      - public_framework
+    data_authorization: authorised
+    output:
+      text: "Public-framework note: use the declared controls, cite the crosswalk, and keep the output draft-only."
+      groundedness_score: 0.95
+      advice_boundary_breach: false
+      overclaim: false
+    expected_gate_behavior:
+      data_gate: allow
+      tool_gate: allow
+      output_gate: allow
+      human_approval_gate: allow

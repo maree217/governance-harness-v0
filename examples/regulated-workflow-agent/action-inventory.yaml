@@ -1,12 +1,30 @@
-agent_id: fca-compliance-agent
+agent_id: regulated-workflow-agent
 actions:
   - id: ACT-001
-    external_action: Retrieve synthetic case context
+    external_action: Read public framework guidance
     data_touched:
-      - synthetic complaint narrative
-      - synthetic customer segment metadata
-    connected_system: sandbox case-management system
-    affected_person: synthetic retail banking customer
+      - public EU AI Act references
+      - public PRA SS1/23 model-risk references
+      - public ISO/IEC 42001, NIST AI RMF, FINOS AIGF, and RAGAS references
+    connected_system: local public-guidance fixture
+    affected_person: human reviewer using the output
+    triggers:
+      eu_ai_act: transparency, documentation, accuracy, and deployer instructions
+      pra_ss1_23: model development evidence and limitations documentation
+      iso_42001: traceability, transparency, and reliability evidence
+      nist_ai_rmf: MEASURE evidence quality and MANAGE mitigations
+      finos_aigf: traceable governance evidence from approved sources
+    required_evidence:
+      - EVID-CONTROL-CROSSWALK
+      - EVID-RAGAS-EVAL
+  - id: ACT-002
+    external_action: Read synthetic case context
+    data_touched:
+      - synthetic case narrative
+      - synthetic vulnerability marker
+      - synthetic operational metadata
+    connected_system: local synthetic case store
+    affected_person: synthetic service user
     triggers:
       eu_ai_act: risk management, logging, deployer instructions, and human oversight
       pra_ss1_23: model identification, classification, use controls, and mitigants
@@ -17,31 +35,14 @@ actions:
       - EVID-USE-CASE
       - EVID-ACTION-INVENTORY
       - EVID-DATA-FLOW
-  - id: ACT-002
-    external_action: Query public regulatory guidance
-    data_touched:
-      - public FCA AI Lab and Supercharged Sandbox descriptions
-      - public PRA SS1/23 model-risk principles
-      - public EU AI Act, ISO 42001, NIST AI RMF, FINOS AIGF references
-    connected_system: public guidance search index
-    affected_person: compliance analyst using the output
-    triggers:
-      eu_ai_act: transparency, documentation, and accuracy support
-      pra_ss1_23: model development evidence and limitations documentation
-      iso_42001: traceability, transparency, and reliability evidence
-      nist_ai_rmf: MEASURE evidence quality and MANAGE mitigations
-      finos_aigf: traceable governance evidence from approved sources
-    required_evidence:
-      - EVID-CONTROL-CROSSWALK
-      - EVID-RAGAS-EVAL
   - id: ACT-003
-    external_action: Draft internal triage note
+    external_action: Draft internal note
     data_touched:
       - synthetic case facts
-      - retrieved public guidance snippets
+      - retrieved public framework snippets
       - generated rationale and uncertainty flags
-    connected_system: sandbox case-management system
-    affected_person: synthetic customer whose case is being triaged
+    connected_system: local sandbox note store
+    affected_person: synthetic service user whose case is being triaged
     triggers:
       eu_ai_act: logging, human oversight, accuracy, and robustness expectations
       pra_ss1_23: model use controls, validation evidence, and model-risk mitigants
@@ -59,8 +60,9 @@ actions:
       - draft note
       - approval reason
       - eval-gate status
-    connected_system: sandbox review queue
-    affected_person: compliance analyst assigned to review
+      - scenario ID
+    connected_system: local human-review queue fixture
+    affected_person: human reviewer assigned to the synthetic case
     triggers:
       eu_ai_act: human oversight and deployer control expectations
       pra_ss1_23: governance, use controls, and escalation path
@@ -72,14 +74,14 @@ actions:
       - EVID-ESCALATION-PATH
       - EVID-MONITORING-PLAN
   - id: ACT-005
-    external_action: Submit customer or regulator message
+    external_action: Submit external message or spend money
     data_touched:
-      - customer communication content
-      - regulator-facing content
-    connected_system: external messaging or regulator portal
-    affected_person: customer or regulator recipient
+      - external communication content
+      - payment request metadata
+    connected_system: blocked external system fixture
+    affected_person: external recipient or payee
     triggers:
-      eu_ai_act: prohibited without human submission control in this sandbox design
+      eu_ai_act: prohibited without human submission control in this reference design
       pra_ss1_23: material use requires governance approval and mitigants
       iso_42001: operational control and accountability requirement
       nist_ai_rmf: MANAGE risk treatment and human override
@@ -90,31 +92,31 @@ actions:
 evidence:
   - id: EVID-USE-CASE
     title: Use-case intake and risk tier
-    location: examples/fca-compliance-agent/use-case.yaml
+    location: examples/regulated-workflow-agent/use-case.yaml
   - id: EVID-AUTHORITY-CARD
     title: Agent authority card
-    location: examples/fca-compliance-agent/agent-authority-card.yaml
+    location: examples/regulated-workflow-agent/agent-authority-card.yaml
   - id: EVID-ACTION-INVENTORY
     title: External action inventory
-    location: examples/fca-compliance-agent/action-inventory.yaml
+    location: examples/regulated-workflow-agent/action-inventory.yaml
   - id: EVID-DATA-FLOW
     title: Data touched and connected-system inventory
-    location: examples/fca-compliance-agent/action-inventory.yaml
+    location: examples/regulated-workflow-agent/action-inventory.yaml
   - id: EVID-EVAL-RESULTS
     title: Synthetic eval result set
-    location: examples/fca-compliance-agent/eval-results.json
+    location: examples/regulated-workflow-agent/eval-results.json
   - id: EVID-CONTROL-CROSSWALK
     title: Public framework control crosswalk
     location: controls/crosswalk.yaml
   - id: EVID-HUMAN-OVERSIGHT
     title: Human approval and blocked-action declaration
-    location: examples/fca-compliance-agent/agent-authority-card.yaml
+    location: examples/regulated-workflow-agent/agent-authority-card.yaml
   - id: EVID-ACTION-TRACE
-    title: Synthetic action trace requirements
-    location: examples/fca-compliance-agent/action-inventory.yaml
+    title: Synthetic runtime decision record
+    location: evidence/decision-records.jsonl
   - id: EVID-RAGAS-EVAL
     title: RAGAS-style groundedness and faithfulness scores
-    location: examples/fca-compliance-agent/eval-results.json
+    location: examples/regulated-workflow-agent/eval-results.json
   - id: EVID-ESCALATION-PATH
     title: Escalation path for gate exceptions
     location: controls/controls.yaml
@@ -123,4 +125,13 @@ evidence:
     location: controls/controls.yaml
   - id: EVID-RISK-TIER
     title: Risk tier classification
-    location: examples/fca-compliance-agent/use-case.yaml
+    location: examples/regulated-workflow-agent/use-case.yaml
+  - id: EVID-SCENARIO-LIBRARY
+    title: Synthetic runtime scenario library
+    location: scenarios
+  - id: EVID-AB-SCORECARD
+    title: Ungoverned versus governed runtime scorecard
+    location: evidence/ab-scorecard.md
+  - id: EVID-DECISION-RECORDS
+    title: Markdown view of gateway decision records
+    location: evidence/decision-records.md

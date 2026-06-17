@@ -41,3 +41,10 @@ mappings:
       iso_42001: monitoring, review, corrective action, and continual improvement
       nist_ai_rmf: MANAGE monitoring, response, and risk treatment
       finos_aigf: operational monitoring and risk acceptance workflow
+  - control_id: CTRL-007
+    frameworks:
+      eu_ai_act: logging, human oversight, accuracy, robustness, and technical documentation
+      pra_ss1_23: model use controls, validation evidence, mitigants, and governance records
+      iso_42001: operational control, traceability, accountability, and documented information
+      nist_ai_rmf: MAP data context, MEASURE evidence quality, and MANAGE risk treatment
+      finos_aigf: runtime gateway, action inventory, approval gates, and CI/CD release control

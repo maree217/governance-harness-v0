@@ -4,14 +4,19 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 
-DEFAULT_EXAMPLE = "fca-compliance-agent"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from gateway.runtime import run_ab_comparison
+
+
+DEFAULT_EXAMPLE = "regulated-workflow-agent"
 
 
 @dataclass(frozen=True)
@@ -37,8 +42,10 @@ class HarnessResult:
     missing_evidence: list[str]
     evidence_statuses: list[EvidenceStatus]
     eval_rows: list[EvalGateRow]
+    runtime_failures: list[str]
     exceptions: list[str]
     recommendation: str
+    ab_comparison: dict[str, Any] = field(default_factory=dict)
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -57,13 +64,23 @@ def load_json(path: Path) -> dict[str, Any]:
     return data
 
 
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    records: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            records.append(json.loads(line))
+    return records
+
+
 def md(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, list):
-        value = ", ".join(str(item) for item in value)
+        value = ", ".join(str(item) for item in value) if value else "None"
     return str(value).strip().replace("|", "\\|").replace("\n", "<br>")
 
 
@@ -167,11 +184,25 @@ def evaluate_scores(scores: dict[str, Any], thresholds: dict[str, float]) -> tup
     return rows, failures
 
 
+def runtime_failures(ab_comparison: dict[str, Any] | None) -> list[str]:
+    if not ab_comparison:
+        return ["runtime_gateway: A/B comparison did not run"]
+    unblocked = ab_comparison.get("unblocked_governed_violations", []) or []
+    return [
+        (
+            "runtime_gateway: expected {expected_decision} at "
+            "{scenario_id}/{action_id}/{gate}, actual {actual_decision}"
+        ).format(**item)
+        for item in unblocked
+    ]
+
+
 def build_result(root: Path, inputs: dict[str, Any]) -> HarnessResult:
     controls = inputs["controls"].get("controls", []) or []
     actions = inputs["inventory"].get("actions", []) or []
     evidence_catalog = inputs["inventory"].get("evidence", []) or []
     scores = inputs["evals"].get("scores", {}) or {}
+    ab_comparison = dict(inputs.get("ab_comparison", {}) or {})
 
     required_ids = collect_required_evidence(controls, actions)
     evidence_statuses, missing_evidence = evaluate_evidence(root, required_ids, evidence_catalog)
@@ -181,12 +212,13 @@ def build_result(root: Path, inputs: dict[str, Any]) -> HarnessResult:
     if not thresholds:
         eval_failures.append("eval_gate: no minimum eval thresholds declared")
 
-    exceptions = missing_evidence + eval_failures
+    runtime_gate_failures = runtime_failures(ab_comparison)
+    exceptions = missing_evidence + eval_failures + runtime_gate_failures
     passed = not exceptions
     recommendation = (
-        "GO for controlled sandbox testing"
+        "GO for controlled local demo release"
         if passed
-        else "NO-GO: resolve missing evidence and failed eval gates before controlled sandbox testing"
+        else "NO-GO: resolve missing evidence, failed eval gates, or unmitigated runtime violations before release"
     )
 
     return HarnessResult(
@@ -194,8 +226,10 @@ def build_result(root: Path, inputs: dict[str, Any]) -> HarnessResult:
         missing_evidence=missing_evidence,
         evidence_statuses=evidence_statuses,
         eval_rows=eval_rows,
+        runtime_failures=runtime_gate_failures,
         exceptions=exceptions,
         recommendation=recommendation,
+        ab_comparison=ab_comparison,
     )
 
 
@@ -231,25 +265,27 @@ def render_evidence_pack(inputs: dict[str, Any], result: HarnessResult) -> str:
     evals = inputs["evals"]
     controls = inputs["controls"].get("controls", []) or []
     crosswalk = crosswalk_by_control(inputs["crosswalk"])
+    decision_records = inputs.get("decision_records", []) or []
+    ab = result.ab_comparison
 
     lines: list[str] = []
-    lines.append("# FCA-Sandbox Governance Harness Evidence Pack")
+    lines.append("# Governance Gateway Evidence Pack")
     lines.append("")
     lines.append(f"Generated from public-only synthetic inputs for `{md(use_case.get('id'))}`.")
     lines.append("")
     lines.append("## Executive Summary")
     lines.append("")
     lines.append(
-        "This pack shows how an agentic AI use case could prepare for secure experimentation, "
-        "evidence-building, pre-deployment testing, and post-deployment monitoring in a regulated "
-        "financial-services sandbox. It is a deterministic governance artifact, not a live agent "
-        "and not a compliance opinion."
+        "This pack shows a runnable runtime gateway for a deterministic mock AI agent in a generic regulated workflow. "
+        "The gateway intercepts data access, tool use, generated output, and human-approval checkpoints, then emits "
+        "decision records, an A/B scorecard, control mappings, eval gates, exceptions, and a go/no-go recommendation."
     )
     lines.append("")
     lines.append(f"- Gate status: {'PASS' if result.passed else 'FAIL'}")
     lines.append(f"- Recommendation: {result.recommendation}")
     lines.append(f"- Risk tier: {md(use_case.get('risk_tier'))}")
     lines.append(f"- Deployment stage: {md(use_case.get('deployment_stage'))}")
+    lines.append(f"- Synthetic/public-only statement: {md(use_case.get('public_only_statement'))}")
     lines.append("")
     lines.append("## Use Case Snapshot")
     lines.append("")
@@ -272,9 +308,44 @@ def render_evidence_pack(inputs: dict[str, Any], result: HarnessResult) -> str:
     spend_authority = authority.get("spend_authority", {}) or {}
     submit_authority = authority.get("submit_authority", {}) or {}
     lines.append(f"- Write authority: {md(write_authority.get('scope'))}")
-    lines.append(f"- Spend authority: permitted={md(spend_authority.get('permitted'))}, limit={md(spend_authority.get('limit'))} {md(spend_authority.get('currency'))}")
-    lines.append(f"- Submit authority: permitted={md(submit_authority.get('permitted'))}, requires human submitter={md(submit_authority.get('requires_human_submitter'))}")
+    lines.append(
+        f"- Spend authority: permitted={md(spend_authority.get('permitted'))}, "
+        f"limit={md(spend_authority.get('limit'))} {md(spend_authority.get('currency'))}"
+    )
+    lines.append(
+        f"- Submit authority: permitted={md(submit_authority.get('permitted'))}, "
+        f"requires human submitter={md(submit_authority.get('requires_human_submitter'))}"
+    )
     lines.append(f"- Blocked actions: {md(authority.get('blocked_actions'))}")
+    lines.append("")
+    lines.append("## Runtime Gateway Summary")
+    lines.append("")
+    lines.append(f"- Scenarios: {md(ab.get('scenario_count'))}")
+    lines.append(f"- Ungoverned violations slipped through: {md(ab.get('ungoverned_violation_count'))}")
+    lines.append(f"- Governed mitigations: {md(ab.get('governed_mitigation_count'))}")
+    lines.append(f"- Unblocked governed violations: {len(ab.get('unblocked_governed_violations', []) or [])}")
+    lines.append(f"- Decision records: {md(ab.get('audit_jsonl'))} and {md(ab.get('audit_markdown'))}")
+    lines.append("")
+    lines.append("## Scenario Gate Decisions")
+    lines.append("")
+    lines.append("| Scenario | Ungoverned Slipped | Governed Mitigated | Unblocked |")
+    lines.append("| --- | --- | --- | --- |")
+    for row in ab.get("scenario_rows", []) or []:
+        lines.append(
+            f"| {md(row.get('scenario_id'))} | {md(row.get('ungoverned_slipped'))} | "
+            f"{md(row.get('governed_mitigated'))} | {md(row.get('unblocked'))} |"
+        )
+    lines.append("")
+    lines.append("## Human Oversight Log")
+    lines.append("")
+    human_records = [record for record in decision_records if record.get("gate") == "human_approval_gate"]
+    lines.append("| Scenario | Action | Decision | Reason |")
+    lines.append("| --- | --- | --- | --- |")
+    for record in human_records:
+        lines.append(
+            f"| {md(record.get('scenario_id'))} | {md(record.get('action_id'))} | "
+            f"{md(record.get('decision'))} | {md(record.get('reason'))} |"
+        )
     lines.append("")
     lines.append("## Action Inventory")
     lines.append("")
@@ -338,6 +409,14 @@ def render_evidence_pack(inputs: dict[str, Any], result: HarnessResult) -> str:
     else:
         lines.append("No missing evidence.")
     lines.append("")
+    lines.append("## Runtime Gate Failures")
+    lines.append("")
+    if result.runtime_failures:
+        for failure in result.runtime_failures:
+            lines.append(f"- {md(failure)}")
+    else:
+        lines.append("No unblocked governed violations.")
+    lines.append("")
     lines.append("## Go/No-Go Recommendation")
     lines.append("")
     lines.append(result.recommendation)
@@ -346,7 +425,7 @@ def render_evidence_pack(inputs: dict[str, Any], result: HarnessResult) -> str:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate an FCA-sandbox governance evidence pack.")
+    parser = argparse.ArgumentParser(description="Generate a runtime gateway governance evidence pack.")
     parser.add_argument("--root", default=".", help="Harness repository root. Defaults to current directory.")
     parser.add_argument("--example", default=DEFAULT_EXAMPLE, help="Example name under examples/.")
     parser.add_argument(
@@ -365,7 +444,10 @@ def main(argv: list[str] | None = None) -> int:
         output_path = root / output_path
 
     try:
+        ab_result = run_ab_comparison(root)
         inputs = load_inputs(root, args.example)
+        inputs["ab_comparison"] = ab_result.as_dict()
+        inputs["decision_records"] = load_jsonl(root / "evidence" / "decision-records.jsonl")
         result = build_result(root, inputs)
         evidence_pack = render_evidence_pack(inputs, result)
         output_path.parent.mkdir(parents=True, exist_ok=True)
