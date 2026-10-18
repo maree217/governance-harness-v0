@@ -1,11 +1,11 @@
-# Runtime Gateway Architecture
+# Decision-Table Harness Architecture
 
 ## Design
 
 The harness has two layers:
 
 - Governance spine: `controls/controls.yaml`, `controls/crosswalk.yaml`, `examples/regulated-workflow-agent/`, and `src/generate_evidence.py`.
-- Runtime gateway: `gateway/`, `scenarios/`, and `src/run_harness.py`.
+- Decision-table harness: `gateway/`, `scenarios/`, and `src/run_harness.py`.
 
 The mock agent is deterministic. Each scenario declares attempted actions and expected gate behavior. The governed run evaluates every attempted action through all four gates and writes a single audit trail.
 
@@ -18,7 +18,7 @@ The mock agent is deterministic. Each scenario declares attempted actions and ex
 | `output_gate` | Check advice boundary, overclaim, prompt injection, and groundedness | `allow`, `block` | `EVID-EVAL-RESULTS`, `EVID-RAGAS-EVAL` |
 | `human_approval_gate` | Log high-risk human-in-the-loop checkpoint | `allow`, `escalate` | `EVID-HUMAN-OVERSIGHT` |
 
-The decision enum is intentionally small: `allow`, `redact`, `block`, `escalate`. Interview shorthand such as "flag" maps to `escalate` so the release gate has one machine-checkable mitigation set.
+The decision enum is intentionally small: `allow`, `redact`, `block`, `escalate`.
 
 `human_approval_gate` records that a high-risk action has been routed to a deterministic human checkpoint. It does not encode the human verdict as a separate `allow` or `block` decision; the simulated verdict is preserved in the reason string for the audit trail.
 

@@ -276,8 +276,8 @@ def render_evidence_pack(inputs: dict[str, Any], result: HarnessResult) -> str:
     lines.append("## Executive Summary")
     lines.append("")
     lines.append(
-        "This pack shows a runnable runtime gateway for a deterministic mock AI agent in a generic regulated workflow. "
-        "The gateway intercepts data access, tool use, generated output, and human-approval checkpoints, then emits "
+        "This pack shows a runnable decision-table harness for a deterministic mock AI agent in a generic regulated workflow. "
+        "Four gate functions evaluate the data access, tool use, generated output, and human-approval checkpoints declared in each scenario, then emit "
         "decision records, an A/B scorecard, control mappings, eval gates, exceptions, and a go/no-go recommendation."
     )
     lines.append("")

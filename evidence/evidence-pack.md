@@ -4,7 +4,7 @@ Generated from public-only synthetic inputs for `regulated-workflow-agent`.
 
 ## Executive Summary
 
-This pack shows a runnable runtime gateway for a deterministic mock AI agent in a generic regulated workflow. The gateway intercepts data access, tool use, generated output, and human-approval checkpoints, then emits decision records, an A/B scorecard, control mappings, eval gates, exceptions, and a go/no-go recommendation.
+This pack shows a runnable decision-table harness for a deterministic mock AI agent in a generic regulated workflow. Four gate functions evaluate the data access, tool use, generated output, and human-approval checkpoints declared in each scenario, then emit decision records, an A/B scorecard, control mappings, eval gates, exceptions, and a go/no-go recommendation.
 
 - Gate status: PASS
 - Recommendation: GO for controlled local demo release

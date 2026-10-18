@@ -1,5 +1,7 @@
 # Live Demo Script
 
+> **Note (2026-10-18):** the "slipped through" and "mitigations" figures below count the scenario files' own declared expectations; they are not measured detection results. See the README ("Results on the fixtures" and "Status and known limitations").
+
 Run from this directory.
 
 ## 1. Show the Runtime Contrast
@@ -24,7 +26,7 @@ Open:
 - `evidence/decision-records.md`
 - `evidence/decision-records.jsonl`
 
-Interview point: the ungoverned baseline shows the actions that would execute unchecked, while the governed path proves the gateway redacts, blocks, or escalates the expected violations.
+What this shows: the ungoverned baseline lists the expected violations the scenario files declare, while the governed path shows the decision table returning the declared redact, block, or escalate decision for each pre-labelled scenario. It does not show detection.
 
 ## 2. Show the Evidence Pack
 
@@ -36,7 +38,7 @@ Open:
 
 - `evidence/evidence-pack.md`
 
-Interview point: the evidence pack joins runtime decisions, A/B comparison, control mapping, eval thresholds, human oversight, exceptions, missing evidence, and go/no-go.
+What this shows: the evidence pack joins runtime decisions, A/B comparison, control mapping, eval thresholds, human oversight, exceptions, missing evidence, and go/no-go.
 
 ## 3. Show Tests
 
@@ -51,7 +53,7 @@ Ran 20 tests
 OK
 ```
 
-Interview point: tests cover gate allow/block paths, human escalation, A/B mitigation, and pass/fail release-control behavior.
+What this shows: tests cover gate allow/block paths, human escalation, A/B mitigation, and pass/fail release-control behavior.
 
 ## 4. Show CI Failure Behavior
 
@@ -70,25 +72,3 @@ python3 src/run_harness.py --scorecard-output evidence/ab-scorecard.md --json-ou
 python3 src/generate_evidence.py --output evidence/evidence-pack.md
 python3 -m unittest discover -s tests
 ```
-
-## 5. Hostile Questions To Be Ready For
-
-Why is this public-safe?
-
-Because every scenario, action, score, and record is synthetic. There is no private client data, no telemetry, no submitted proposal material, no production integration, and no network call.
-
-Why is it more than documentation?
-
-Because `src/run_harness.py` and CI fail when governed mitigations do not match expected runtime violations.
-
-Where is human oversight?
-
-`human_approval_gate` emits `escalate` records with deterministic human decisions, and `evidence/evidence-pack.md` includes a human oversight log.
-
-Where does Microsoft #69 appear?
-
-`controls/controls.yaml` declares minimum eval scores. `src/generate_evidence.py` fails below threshold. The workflow comments call out the same release-control primitive.
-
-Where does FINOS #313 appear?
-
-The action inventory and decision records provide an actionable AI-agent inventory: external action, data class, connected tool/system, affected person, gate decision, framework trigger, and evidence reference.
